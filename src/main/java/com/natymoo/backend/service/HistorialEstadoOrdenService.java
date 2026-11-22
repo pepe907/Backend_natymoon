@@ -1,7 +1,6 @@
 package com.natymoo.backend.service;
 
 import com.natymoo.backend.dto.HistorialEstadoOrdenRequest;
-import com.natymoo.backend.entity.EstadoOrden;
 import com.natymoo.backend.entity.HistorialEstadoOrden;
 import com.natymoo.backend.entity.OrdenCompra;
 import com.natymoo.backend.exception.ResourceNotFoundException;
@@ -11,7 +10,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.IllegalFormatCodePointException;
 import java.util.List;
 
 @Service
@@ -49,7 +47,8 @@ public class HistorialEstadoOrdenService {
     }
 
     public HistorialEstadoOrden update(Long id, HistorialEstadoOrdenRequest historialEstadoOrdenRequest) {
-        HistorialEstadoOrden existente = findById(id);
+        HistorialEstadoOrden existente = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Historial no encotrado"));
 
         if (historialEstadoOrdenRequest.getOrdenCompraId() != null){
             OrdenCompra orden = ordenCompraRepository.findById(historialEstadoOrdenRequest.getOrdenCompraId())

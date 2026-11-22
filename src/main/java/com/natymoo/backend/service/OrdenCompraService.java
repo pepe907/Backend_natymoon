@@ -64,7 +64,8 @@ public class OrdenCompraService {
     }
 
     public OrdenCompra update(Long id, OrdenCompraRequest ordenCompraRequest) {
-        OrdenCompra existente = findById(id);
+        OrdenCompra existente = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("No se encontro la orden compra"));
         if (ordenCompraRequest.getUsuarioId() != null){
             Usuario usuario = usuarioRepository.findById(ordenCompraRequest.getUsuarioId())
                     .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));

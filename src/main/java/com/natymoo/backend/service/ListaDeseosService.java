@@ -1,7 +1,6 @@
 package com.natymoo.backend.service;
 
 import com.natymoo.backend.dto.ListaDeseosRequest;
-import com.natymoo.backend.dto.ListaDeseosResponse;
 import com.natymoo.backend.entity.ListaDeseos;
 import com.natymoo.backend.entity.Producto;
 import com.natymoo.backend.entity.Usuario;
@@ -54,7 +53,8 @@ public class ListaDeseosService {
     }
 
     public ListaDeseos update(Long id, ListaDeseosRequest listaDeseosRequest) {
-        ListaDeseos existente = findById(id);
+        ListaDeseos existente = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Lista de tus deseos no encontrado"));
 
         if (listaDeseosRequest.getUsuarioId() != null){
             Usuario usuario = usuarioRepository.findById(listaDeseosRequest.getUsuarioId())

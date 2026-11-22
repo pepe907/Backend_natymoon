@@ -15,11 +15,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-/**
- * Filtro que se ejecuta en cada request: busca el JWT en la cookie
- * (en vez del header Authorization), lo valida y deja al usuario
- * autenticado en el SecurityContext.
- */
+
 @Component
 @RequiredArgsConstructor
 public class JwtAuthFilter extends OncePerRequestFilter {
@@ -54,8 +50,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 }
             }
         } catch (Exception ex) {
-            // Token invalido o expirado: se deja pasar sin autenticar,
-            // Spring Security se encargara de rechazar rutas protegidas.
             SecurityContextHolder.clearContext();
         }
 

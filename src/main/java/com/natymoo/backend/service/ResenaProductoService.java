@@ -60,7 +60,8 @@ public class ResenaProductoService {
     }
 
     public ResenaProducto update(Long id, ResenaProductoRequest resenaProductoRequest) {
-        ResenaProducto existente = findById(id);
+        ResenaProducto existente = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("No se encotro la sereña"));
 
         if (resenaProductoRequest.getUsuarioId() != null){
             Usuario usuario = usuarioRepository.findById(resenaProductoRequest.getUsuarioId())

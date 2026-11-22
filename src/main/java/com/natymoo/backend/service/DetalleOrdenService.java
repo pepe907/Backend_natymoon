@@ -1,8 +1,6 @@
 package com.natymoo.backend.service;
 
-import com.natymoo.backend.dto.DetalleCarritoRequest;
 import com.natymoo.backend.dto.DetalleOrdenRequest;
-import com.natymoo.backend.dto.DetalleOrdenResponse;
 import com.natymoo.backend.entity.DetalleOrden;
 import com.natymoo.backend.entity.OrdenCompra;
 import com.natymoo.backend.entity.VarianteProducto;

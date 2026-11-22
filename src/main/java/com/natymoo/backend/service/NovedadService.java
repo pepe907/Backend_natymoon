@@ -9,7 +9,6 @@ import com.natymoo.backend.repository.NovedadRepository;
 import com.natymoo.backend.repository.OrdenCompraRepository;
 import com.natymoo.backend.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,7 +57,8 @@ public class NovedadService {
     }
 
     public Novedad update(Long id, NovedadRequest novedadRequest) {
-        Novedad existente = findById(id);
+        Novedad existente = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("No se encontro alguna novedad"));
         if (novedadRequest.getUsuarioId() != null){
             Usuario usuario = usuarioRepository.findById(novedadRequest.getUsuarioId())
                     .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));

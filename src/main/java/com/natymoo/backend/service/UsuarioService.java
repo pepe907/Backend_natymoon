@@ -50,7 +50,8 @@ public class UsuarioService {
     }
 
     public Usuario update(Long id, UsuarioRequest usersRequest) {
-        Usuario usuarioExistente = findById(id);
+        Usuario usuarioExistente = usuarioRepository.findById(id)
+                        .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
         usuarioExistente.setNombre(usersRequest.getNombre());
         usuarioExistente.setApellido(usersRequest.getApellido());

@@ -47,7 +47,8 @@ public class PagoService {
     }
 
     public Pago update(Long id, PagoRequest pagoRequest) {
-        Pago existente = findById(id);
+        Pago existente = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("No se encontro un pago "));
         if (pagoRequest.getOrdenId() != null){
             OrdenCompra ordenCompra = ordenCompraRepository.findById(pagoRequest.getOrdenId())
                     .orElseThrow(() -> new ResourceNotFoundException("Orden de la compra no encontrada"));

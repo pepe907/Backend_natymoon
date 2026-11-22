@@ -4,10 +4,13 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
 @Entity
+@EntityListeners(AuditingEntityListener.class)
 @Table(name = "direcciones_usuario")
 @Getter
 @Setter
@@ -60,11 +63,7 @@ public class DireccionUsuario {
     @Column(name = "es_principal", nullable = false)
     private Boolean esPrincipal = false;
 
-    @Column(name = "fecha_creacion")
+    @CreatedDate
+    @Column(name = "fecha_creacion", updatable = false)
     private LocalDateTime fechaCreacion;
-
-    @PrePersist
-    public void prePersist() {
-        this.fechaCreacion = LocalDateTime.now();
-    }
 }

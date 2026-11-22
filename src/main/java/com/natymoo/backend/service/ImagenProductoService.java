@@ -55,7 +55,8 @@ public class ImagenProductoService {
     }
 
     public ImagenProducto update(Long id, ImagenProductoRequest imagenProductoRequest) {
-        ImagenProducto existente = findById(id);
+        ImagenProducto existente = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Imagen del producto no encontrada"));
 
         if (imagenProductoRequest.getProductoId() != null) {
             Producto producto = productoRepository.findById(imagenProductoRequest.getProductoId())

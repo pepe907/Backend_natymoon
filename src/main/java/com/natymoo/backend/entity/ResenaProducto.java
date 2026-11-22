@@ -2,10 +2,13 @@ package com.natymoo.backend.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
 @Entity
+@EntityListeners(AuditingEntityListener.class)
 @Table(name = "resenas_producto", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"producto_id", "usuario_id"})
 })
@@ -34,11 +37,7 @@ public class ResenaProducto {
     @Column(columnDefinition = "TEXT")
     private String comentario;
 
-    @Column(nullable = false)
+    @CreatedDate
+    @Column(nullable = false, updatable = false)
     private LocalDateTime fecha;
-
-    @PrePersist
-    public void prePersist() {
-        this.fecha = LocalDateTime.now();
-    }
 }

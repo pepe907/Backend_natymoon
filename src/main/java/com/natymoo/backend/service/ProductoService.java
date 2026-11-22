@@ -2,7 +2,6 @@ package com.natymoo.backend.service;
 
 import com.natymoo.backend.dto.ProductoRequest;
 import com.natymoo.backend.entity.Categoria;
-import com.natymoo.backend.entity.Genero;
 import com.natymoo.backend.entity.Producto;
 import com.natymoo.backend.exception.ResourceNotFoundException;
 import com.natymoo.backend.repository.CategoriaRepository;
@@ -51,7 +50,8 @@ public class ProductoService {
     }
 
     public Producto update(Long id, ProductoRequest productoRequest) {
-        Producto existente = findById(id);
+        Producto existente = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("No se encontro el producto"));
 
         if (productoRequest.getCategoriaId() != null){
             Categoria categoria = categoriaRepository.findById(productoRequest.getCategoriaId())

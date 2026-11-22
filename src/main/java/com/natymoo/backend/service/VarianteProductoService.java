@@ -51,7 +51,8 @@ public class VarianteProductoService {
     }
 
     public VarianteProducto update(Long id, VarianteProductoRequest varianteProductoRequest) {
-        VarianteProducto existente = findById(id);
+        VarianteProducto existente = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("No se encontro una variante "));
 
         if (varianteProductoRequest.getProductoId() != null){
             Producto producto = productoRepository.findById(varianteProductoRequest.getProductoId())
