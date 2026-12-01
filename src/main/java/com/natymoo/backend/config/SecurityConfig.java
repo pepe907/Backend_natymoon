@@ -32,21 +32,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private static final String ROLE_ADMIN = "ADMIN";
-    private static final String ROLE_EMPLEADO = "EMPLEADO";
-
-    private static final String API_PRODUCTOS = "/api/productos/**";
-    private static final String API_CATEGORIAS = "/api/categorias/**";
-    private static final String API_VARIANTES = "/api/variantes-producto/**";
-    private static final String API_IMAGENES = "/api/imagenes-producto/**";
-    private static final String API_NOVEDADES = "/api/novedades/**";
-    private static final String API_HISTORIAL = "/api/historial-estado-orden/**";
-
-    private static final String SWAGGER_UI = "/swagger-ui/**";
-    private static final String SWAGGER_HTML = "/swagger-ui.html";
-    private static final String API_DOCS = "/v3/api-docs/**";
-    private static final String API_DOCS_YAML = "/v3/api-docs.yaml";
-
     private final CustomUserDetailsService userDetailsService;
     private final JwtAuthFilter jwtAuthFilter;
 
@@ -88,54 +73,64 @@ public class SecurityConfig {
                                 .maxAgeInSeconds(31536000))
                         .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
                 .exceptionHandling(ex -> ex
+                        // 401 real cuando no hay token / es invalido (por defecto devolvia 403)
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> {
+                    // ---- Publico ----
                     auth.requestMatchers("/api/auth/**").permitAll();
                     auth.requestMatchers("/api/public/**").permitAll();
-
+                    auth.requestMatchers("/prueba/hola/**").permitAll();
                     if (swaggerEnabled) {
-                        auth.requestMatchers(SWAGGER_UI, SWAGGER_HTML, API_DOCS, API_DOCS_YAML).permitAll();
+                        auth.requestMatchers("/swagger-ui/**", "/swagger-ui.html",
+                                "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll();
                     } else {
-                        auth.requestMatchers(SWAGGER_UI, SWAGGER_HTML, API_DOCS, API_DOCS_YAML).denyAll();
+                        auth.requestMatchers("/swagger-ui/**", "/swagger-ui.html",
+                                "/v3/api-docs/**", "/v3/api-docs.yaml").denyAll();
                     }
-
                     auth.requestMatchers(HttpMethod.GET,
-                            API_PRODUCTOS,
-                            API_CATEGORIAS,
-                            API_VARIANTES,
-                            API_IMAGENES,
+                            "/api/productos/**",
+                            "/api/categorias/**",
+                            "/api/variantes-producto/**",
+                            "/api/imagenes-producto/**",
                             "/api/resenas-producto/**").permitAll();
 
-                    auth.requestMatchers("/api/roles/**", "/api/usuarios/**").hasRole(ROLE_ADMIN);
+                    // ---- Solo ADMIN ----
+                    auth.requestMatchers("/api/roles/**", "/api/usuarios/**").hasRole("ADMIN");
+
+                    // Cupones: el cliente solo puede VALIDAR uno (debe ir antes de las reglas de cupones)
                     auth.requestMatchers(HttpMethod.POST, "/api/cupones/validar").authenticated();
-                    auth.requestMatchers("/api/cupones/**").hasRole(ROLE_ADMIN);
+                    auth.requestMatchers("/api/cupones/**").hasRole("ADMIN"); // incluye GET: no listar codigos
 
-                    auth.requestMatchers(HttpMethod.POST, API_PRODUCTOS).hasRole(ROLE_ADMIN);
-                    auth.requestMatchers(HttpMethod.DELETE, API_PRODUCTOS).hasRole(ROLE_ADMIN);
-                    auth.requestMatchers(HttpMethod.POST, API_CATEGORIAS).hasRole(ROLE_ADMIN);
-                    auth.requestMatchers(HttpMethod.PUT, API_CATEGORIAS).hasRole(ROLE_ADMIN);
-                    auth.requestMatchers(HttpMethod.DELETE, API_CATEGORIAS).hasRole(ROLE_ADMIN);
-                    auth.requestMatchers(HttpMethod.DELETE, API_VARIANTES).hasRole(ROLE_ADMIN);
-                    auth.requestMatchers(HttpMethod.DELETE, API_IMAGENES).hasRole(ROLE_ADMIN);
-                    auth.requestMatchers(HttpMethod.DELETE, "/api/ordenes-compra/**").hasRole(ROLE_ADMIN);
-                    auth.requestMatchers(HttpMethod.DELETE, API_NOVEDADES).hasRole(ROLE_ADMIN);
-                    auth.requestMatchers(HttpMethod.DELETE, "/api/pagos/**").hasRole(ROLE_ADMIN);
+                    auth.requestMatchers(HttpMethod.POST, "/api/productos/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.DELETE, "/api/productos/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.POST, "/api/categorias/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.PUT, "/api/categorias/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.DELETE, "/api/categorias/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.DELETE, "/api/variantes-producto/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.DELETE, "/api/imagenes-producto/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.DELETE, "/api/ordenes-compra/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.DELETE, "/api/novedades/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.DELETE, "/api/pagos/**").hasRole("ADMIN");
 
-                    auth.requestMatchers(HttpMethod.PUT, API_PRODUCTOS).hasAnyRole(ROLE_ADMIN, ROLE_EMPLEADO);
-                    auth.requestMatchers(HttpMethod.POST, API_VARIANTES).hasAnyRole(ROLE_ADMIN, ROLE_EMPLEADO);
-                    auth.requestMatchers(HttpMethod.PUT, API_VARIANTES).hasAnyRole(ROLE_ADMIN, ROLE_EMPLEADO);
-                    auth.requestMatchers(HttpMethod.POST, API_IMAGENES).hasAnyRole(ROLE_ADMIN, ROLE_EMPLEADO);
-                    auth.requestMatchers(HttpMethod.PUT, API_IMAGENES).hasAnyRole(ROLE_ADMIN, ROLE_EMPLEADO);
-                    auth.requestMatchers(HttpMethod.PUT, "/api/ordenes-compra/**").hasAnyRole(ROLE_ADMIN, ROLE_EMPLEADO);
-                    auth.requestMatchers(HttpMethod.POST, API_NOVEDADES).hasAnyRole(ROLE_ADMIN, ROLE_EMPLEADO);
-                    auth.requestMatchers(HttpMethod.PUT, API_NOVEDADES).hasAnyRole(ROLE_ADMIN, ROLE_EMPLEADO);
-                    auth.requestMatchers(HttpMethod.PUT, "/api/pagos/**").hasAnyRole(ROLE_ADMIN, ROLE_EMPLEADO);
-                    auth.requestMatchers(HttpMethod.POST, API_HISTORIAL).hasAnyRole(ROLE_ADMIN, ROLE_EMPLEADO);
-                    auth.requestMatchers(HttpMethod.PUT, API_HISTORIAL).hasAnyRole(ROLE_ADMIN, ROLE_EMPLEADO);
-                    auth.requestMatchers(HttpMethod.DELETE, API_HISTORIAL).hasAnyRole(ROLE_ADMIN, ROLE_EMPLEADO);
-                    auth.requestMatchers(HttpMethod.DELETE, "/api/resenas-producto/**").hasAnyRole(ROLE_ADMIN, ROLE_EMPLEADO);
+                    // ---- ADMIN o EMPLEADO ----
+                    auth.requestMatchers(HttpMethod.PUT, "/api/productos/**").hasAnyRole("ADMIN", "EMPLEADO");
+                    auth.requestMatchers(HttpMethod.POST, "/api/variantes-producto/**").hasAnyRole("ADMIN", "EMPLEADO");
+                    auth.requestMatchers(HttpMethod.PUT, "/api/variantes-producto/**").hasAnyRole("ADMIN", "EMPLEADO");
+                    auth.requestMatchers(HttpMethod.POST, "/api/imagenes-producto/**").hasAnyRole("ADMIN", "EMPLEADO");
+                    auth.requestMatchers(HttpMethod.PUT, "/api/imagenes-producto/**").hasAnyRole("ADMIN", "EMPLEADO");
+                    auth.requestMatchers(HttpMethod.PUT, "/api/ordenes-compra/**").hasAnyRole("ADMIN", "EMPLEADO");
+                    auth.requestMatchers(HttpMethod.POST, "/api/novedades/**").hasAnyRole("ADMIN", "EMPLEADO");
+                    auth.requestMatchers(HttpMethod.PUT, "/api/novedades/**").hasAnyRole("ADMIN", "EMPLEADO");
+                    auth.requestMatchers(HttpMethod.PUT, "/api/pagos/**").hasAnyRole("ADMIN", "EMPLEADO");
+                    auth.requestMatchers(HttpMethod.POST, "/api/historial-estado-orden/**").hasAnyRole("ADMIN", "EMPLEADO");
+                    auth.requestMatchers(HttpMethod.PUT, "/api/historial-estado-orden/**").hasAnyRole("ADMIN", "EMPLEADO");
+                    auth.requestMatchers(HttpMethod.DELETE, "/api/historial-estado-orden/**").hasAnyRole("ADMIN", "EMPLEADO");
+                    auth.requestMatchers(HttpMethod.DELETE, "/api/resenas-producto/**").hasAnyRole("ADMIN", "EMPLEADO");
 
-                    auth.requestMatchers(HttpMethod.PATCH, "/api/**").hasAnyRole(ROLE_ADMIN, ROLE_EMPLEADO);
+                    // PATCH no tenia ninguna regla: por defecto solo staff (ajusta si el cliente necesita alguno)
+                    auth.requestMatchers(HttpMethod.PATCH, "/api/**").hasAnyRole("ADMIN", "EMPLEADO");
+
+                    // ---- Resto: usuario autenticado (la propiedad del recurso se valida en el service) ----
                     auth.anyRequest().authenticated();
                 })
                 .authenticationProvider(authenticationProvider())
@@ -159,6 +154,7 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(origins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
+        // El JWT viaja en el header, no en cookies: no hace falta enviar credenciales
         configuration.setAllowCredentials(false);
         configuration.setMaxAge(3600L);
 

@@ -23,6 +23,9 @@
         <jjwt.version>0.12.6</jjwt.version>
         <lombok.version>1.18.48</lombok.version>
 
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
         <!-- Propiedades para SonarCloud -->
         <sonar.organization>pepe907</sonar.organization>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>

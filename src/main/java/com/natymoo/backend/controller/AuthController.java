@@ -37,7 +37,7 @@ public class AuthController {
     private final CookieUtil cookieUtil;
     private final AuthenticationManager authenticationManager;
 
-    @Operation(summary = "Registrar usuario", description = "Crea un usuario nuevo con rol USER, inicia sesión automáticamente y setea la cookie del JWT.")
+    @Operation(summary = "Registrar usuario", description = "Crea un usuario nuevo con rol por defecto (ID 2), inicia sesión automáticamente y setea la cookie del JWT.")
     @PostMapping("/register")
     public ResponseEntity<UsuarioResponse> register(@Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
 
@@ -45,10 +45,8 @@ public class AuthController {
             throw new BadRequestException("Ya existe una cuenta con ese email");
         }
 
-        Rol rolUser = rolRepository.findAll().stream()
-                .filter(r -> r.getDescripcion().equalsIgnoreCase("USER"))
-                .findFirst()
-                .orElseThrow(() -> new BadRequestException("El rol USER no existe. Ejecuta el seed de roles."));
+       Rol rolPorDefecto = rolRepository.findById(2L)
+               .orElseThrow(() -> new BadRequestException("El rol con ID 2 no existe"));
 
         Usuario usuario = Usuario.builder()
                 .nombre(request.getNombre())
@@ -56,7 +54,7 @@ public class AuthController {
                 .email(request.getEmail())
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .telefono(request.getTelefono())
-                .rol(rolUser)
+                .rol(rolPorDefecto)
                 .activo(true)
                 .build();
 
@@ -71,7 +69,7 @@ public class AuthController {
     @Operation(summary = "Iniciar sesión", description = "Verifica credenciales y setea la cookie httpOnly del JWT. Empieza por aquí para probar rutas protegidas.")
     @PostMapping("/login")
     public ResponseEntity<UsuarioResponse> login(@Valid @RequestBody LoginRequest request,
-                                                   HttpServletResponse response) {
+                                                 HttpServletResponse response) {
 
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
