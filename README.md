@@ -8,17 +8,17 @@ esquema.
 
 - Java 17+
 - Maven 3.8+
-- PostgreSQL corriendo localmente (o remoto)
+- PostgreSQL 16
 
 ## 2. Preparar la base de datos
 
 1. Crea la base de datos:
    ```sql
-   CREATE DATABASE natymoo_db;
+   CREATE DATABASE natymoon;
    ```
 2. Ejecuta el script `natymoo_database.sql` (el que ya tienes) contra esa base:
    ```
-   psql -U postgres -d natymoo_db -f natymoo_database.sql
+   psql -U postgres -d natymoon -f natymoo_database.sql
    ```
 
 ## 3. Configurar credenciales
@@ -26,7 +26,7 @@ esquema.
 Edita `src/main/resources/application.properties`:
 
 ```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/natymoo_db
+spring.datasource.url=jdbc:postgresql:TU_RUTA_DE_LA_BASE_DE_DATOS
 spring.datasource.username=TU_USUARIO
 spring.datasource.password=TU_PASSWORD
 ```
