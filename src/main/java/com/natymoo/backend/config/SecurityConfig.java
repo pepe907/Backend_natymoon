@@ -73,7 +73,6 @@ public class SecurityConfig {
                                 .maxAgeInSeconds(31536000))
                         .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
                 .exceptionHandling(ex -> ex
-                        // 401 real cuando no hay token / es invalido (por defecto devolvia 403)
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> {
                     // ---- Publico ----
@@ -97,9 +96,12 @@ public class SecurityConfig {
                     // ---- Solo ADMIN ----
                     auth.requestMatchers("/api/roles/**", "/api/usuarios/**").hasRole("ADMIN");
 
-                    // Cupones: el cliente solo puede VALIDAR uno (debe ir antes de las reglas de cupones)
+                    // Cupones: cualquier usuario autenticado puede validar; listar/gestionar solo ADMIN
                     auth.requestMatchers(HttpMethod.POST, "/api/cupones/validar").authenticated();
-                    auth.requestMatchers("/api/cupones/**").hasRole("ADMIN"); // incluye GET: no listar codigos
+                    auth.requestMatchers("/api/cupones/**").hasRole("ADMIN");
+
+                    // Novedades: clientes/usuarios autenticados pueden crear novedades
+                    auth.requestMatchers(HttpMethod.POST, "/api/novedades/**").authenticated();
 
                     auth.requestMatchers(HttpMethod.POST, "/api/productos/**").hasRole("ADMIN");
                     auth.requestMatchers(HttpMethod.DELETE, "/api/productos/**").hasRole("ADMIN");
@@ -119,7 +121,6 @@ public class SecurityConfig {
                     auth.requestMatchers(HttpMethod.POST, "/api/imagenes-producto/**").hasAnyRole("ADMIN", "EMPLEADO");
                     auth.requestMatchers(HttpMethod.PUT, "/api/imagenes-producto/**").hasAnyRole("ADMIN", "EMPLEADO");
                     auth.requestMatchers(HttpMethod.PUT, "/api/ordenes-compra/**").hasAnyRole("ADMIN", "EMPLEADO");
-                    auth.requestMatchers(HttpMethod.POST, "/api/novedades/**").hasAnyRole("ADMIN", "EMPLEADO", "USUARIO");
                     auth.requestMatchers(HttpMethod.PUT, "/api/novedades/**").hasAnyRole("ADMIN", "EMPLEADO");
                     auth.requestMatchers(HttpMethod.PUT, "/api/pagos/**").hasAnyRole("ADMIN", "EMPLEADO");
                     auth.requestMatchers(HttpMethod.POST, "/api/historial-estado-orden/**").hasAnyRole("ADMIN", "EMPLEADO");
@@ -152,8 +153,7 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(origins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
-        // El JWT viaja en el header, no en cookies: no hace falta enviar credenciales
-        configuration.setAllowCredentials(false);
+        configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
