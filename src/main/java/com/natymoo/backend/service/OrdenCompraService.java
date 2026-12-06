@@ -59,6 +59,7 @@ public class OrdenCompraService {
                 .descuento(ordenCompraRequest.getDescuento())
                 .total(ordenCompraRequest.getTotal())
                 .estado(ordenCompraRequest.getEstado())
+                .subtotal(ordenCompraRequest.getSubtotal())
                 .build();
         return repository.save(ordenCompra);
     }

@@ -119,7 +119,7 @@ public class SecurityConfig {
                     auth.requestMatchers(HttpMethod.POST, "/api/imagenes-producto/**").hasAnyRole("ADMIN", "EMPLEADO");
                     auth.requestMatchers(HttpMethod.PUT, "/api/imagenes-producto/**").hasAnyRole("ADMIN", "EMPLEADO");
                     auth.requestMatchers(HttpMethod.PUT, "/api/ordenes-compra/**").hasAnyRole("ADMIN", "EMPLEADO");
-                    auth.requestMatchers(HttpMethod.POST, "/api/novedades/**").hasAnyRole("ADMIN", "EMPLEADO");
+                    auth.requestMatchers(HttpMethod.POST, "/api/novedades/**").hasAnyRole("ADMIN", "EMPLEADO", "USUARIO");
                     auth.requestMatchers(HttpMethod.PUT, "/api/novedades/**").hasAnyRole("ADMIN", "EMPLEADO");
                     auth.requestMatchers(HttpMethod.PUT, "/api/pagos/**").hasAnyRole("ADMIN", "EMPLEADO");
                     auth.requestMatchers(HttpMethod.POST, "/api/historial-estado-orden/**").hasAnyRole("ADMIN", "EMPLEADO");
@@ -127,10 +127,8 @@ public class SecurityConfig {
                     auth.requestMatchers(HttpMethod.DELETE, "/api/historial-estado-orden/**").hasAnyRole("ADMIN", "EMPLEADO");
                     auth.requestMatchers(HttpMethod.DELETE, "/api/resenas-producto/**").hasAnyRole("ADMIN", "EMPLEADO");
 
-                    // PATCH no tenia ninguna regla: por defecto solo staff (ajusta si el cliente necesita alguno)
                     auth.requestMatchers(HttpMethod.PATCH, "/api/**").hasAnyRole("ADMIN", "EMPLEADO");
 
-                    // ---- Resto: usuario autenticado (la propiedad del recurso se valida en el service) ----
                     auth.anyRequest().authenticated();
                 })
                 .authenticationProvider(authenticationProvider())
